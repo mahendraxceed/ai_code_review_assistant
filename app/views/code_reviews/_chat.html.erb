@@ -1,0 +1,46 @@
+<%= turbo_stream_from "code_review_#{code_review.id}_chat" %>
+
+<section class="review-section chat-section chat-sticky" data-controller="chat" data-chat-url-value="<%= code_review_messages_path(code_review) %>">
+  <h3>Follow-Up Chat</h3>
+  <p class="chat-description">Ask questions about the review — get explanations, corrected code, or alternative approaches.</p>
+
+  <div class="chat-container">
+    <%# Display existing conversation (skip the initial code + review exchange) %>
+    <div id="chat_messages" class="chat-messages" data-chat-target="messages">
+      <% conversation_messages = code_review.messages.conversation.offset(2) %>
+      <% if conversation_messages.any? %>
+        <% conversation_messages.each do |message| %>
+          <%= render "code_review_messages/message", message: message %>
+        <% end %>
+      <% else %>
+        <div class="chat-empty" data-chat-target="emptyState">
+          <p>No follow-up questions yet. Try asking:</p>
+          <div class="chat-suggestions">
+            <button type="button" class="chat-suggestion" data-action="click->chat#useSuggestion" data-question="Can you explain the most critical issue in more detail?">Explain the most critical issue</button>
+            <button type="button" class="chat-suggestion" data-action="click->chat#useSuggestion" data-question="Show me the corrected version of the code.">Show corrected code</button>
+            <button type="button" class="chat-suggestion" data-action="click->chat#useSuggestion" data-question="What are the security implications of the issues you found?">Security implications</button>
+            <button type="button" class="chat-suggestion" data-action="click->chat#useSuggestion" data-question="How can I improve the overall structure of this code?">Improve code structure</button>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <form class="chat-form" data-action="submit->chat#send" data-chat-target="form">
+      <div class="chat-input-wrapper">
+        <textarea
+          data-chat-target="input"
+          class="chat-input"
+          placeholder="Ask a follow-up question..."
+          rows="1"
+          data-action="keydown->chat#handleKeydown input->chat#autoResize"
+        ></textarea>
+        <button type="submit" class="chat-send-btn" data-chat-target="submitBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

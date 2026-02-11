@@ -1,0 +1,48 @@
+<%= form_with(model: code_review, class: "review-form") do |f| %>
+  <% if code_review.errors.any? %>
+    <div class="form-errors">
+      <h3><%= pluralize(code_review.errors.count, "error") %> prevented this review from being submitted:</h3>
+      <ul>
+        <% code_review.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :title, "Title" %>
+    <%= f.text_field :title, placeholder: "e.g. Review my authentication logic", class: "form-control" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :language, "Language" %>
+    <%= f.select :language,
+        [
+          ["Ruby", "ruby"],
+          ["Python", "python"],
+          ["JavaScript", "javascript"],
+          ["TypeScript", "typescript"],
+          ["Go", "go"],
+          ["Java", "java"],
+          ["C#", "csharp"],
+          ["PHP", "php"],
+          ["Rust", "rust"],
+          ["Swift", "swift"],
+          ["Kotlin", "kotlin"],
+          ["SQL", "sql"]
+        ],
+        {},
+        class: "form-control" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :code, "Code" %>
+    <%= f.text_area :code, rows: 20, placeholder: "Paste your code here...", class: "form-control code-input" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit "Submit for Review", class: "btn btn-primary" %>
+    <%= link_to "Cancel", code_reviews_path, class: "btn" %>
+  </div>
+<% end %>

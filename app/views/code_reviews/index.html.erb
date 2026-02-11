@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h2>Code Reviews</h2>
+  <%= link_to "New Code Review", new_code_review_path, class: "btn btn-primary" %>
+</div>
+
+<% if @code_reviews.any? %>
+  <table class="reviews-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Language</th>
+        <th>Score</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @code_reviews.each do |review| %>
+        <tr>
+          <td><%= link_to review.title, code_review_path(review) %></td>
+          <td><span class="language-badge"><%= review.language %></span></td>
+          <td>
+            <% if review.overall_score.present? %>
+              <span class="score-badge score-<%= review.overall_score >= 8 ? 'good' : review.overall_score >= 5 ? 'okay' : 'bad' %>">
+                <%= review.overall_score %>/10
+              </span>
+            <% else %>
+              <span class="text-muted">—</span>
+            <% end %>
+          </td>
+          <td><span class="status-badge status-<%= review.status %>"><%= review.status.humanize %></span></td>
+          <td><%= time_ago_in_words(review.created_at) %> ago</td>
+          <td><%= link_to "View", code_review_path(review), class: "btn btn-small" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="empty-state">
+    <p>No code reviews yet.</p>
+    <p><%= link_to "Submit your first code review", new_code_review_path %></p>
+  </div>
+<% end %>

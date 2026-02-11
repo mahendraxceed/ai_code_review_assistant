@@ -1,0 +1,38 @@
+<% content_for(:container_class) { "container container-wide" } %>
+<%= turbo_stream_from "code_review_#{@code_review.id}" %>
+
+<div class="page-header">
+  <h2><%= @code_review.title %></h2>
+  <div id="header_meta" class="header-meta">
+    <%= render "header_meta", code_review: @code_review %>
+  </div>
+</div>
+
+<div class="row">
+  <%# ── Left Column: Code + Feedback ── %>
+  <div class="col-8">
+    <section class="review-section">
+      <h3>Submitted Code</h3>
+      <pre class="code-block"><code><%= @code_review.code %></code></pre>
+    </section>
+
+    <section class="review-section">
+      <h3>AI Feedback</h3>
+      <div id="code_review_feedback">
+        <%= render "feedback", code_review: @code_review %>
+      </div>
+    </section>
+  </div>
+
+  <%# ── Right Column: Chat ── %>
+  <div class="col-4">
+    <div id="chat_panel">
+      <%= render "chat_panel", code_review: @code_review %>
+    </div>
+  </div>
+</div>
+
+<div class="form-actions">
+  <%= link_to "Back to Reviews", code_reviews_path, class: "btn" %>
+  <%= link_to "New Review", new_code_review_path, class: "btn btn-primary" %>
+</div>

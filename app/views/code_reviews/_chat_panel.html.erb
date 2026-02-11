@@ -1,0 +1,18 @@
+<% if code_review.completed? %>
+  <%= render "chat", code_review: code_review %>
+<% elsif code_review.pending? || code_review.processing? %>
+  <section class="review-section chat-section">
+    <h3>Follow-Up Chat</h3>
+    <div class="chat-unavailable">
+      <div class="spinner"></div>
+      <p>Chat will be available once the review is complete.</p>
+    </div>
+  </section>
+<% elsif code_review.failed? %>
+  <section class="review-section chat-section">
+    <h3>Follow-Up Chat</h3>
+    <div class="chat-unavailable">
+      <p>Chat is unavailable for failed reviews. Retry the review first.</p>
+    </div>
+  </section>
+<% end %>

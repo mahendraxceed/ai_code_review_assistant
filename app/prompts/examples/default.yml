@@ -1,0 +1,7 @@
+- input_code: |
+    function process(data) {
+      result = data
+      return result
+    }
+  review: |
+    {"overall_score":8,"summary":"Simple and correct but has no input validation or error handling.","best_practices":[{"severity":"minor","line":"1","description":"No validation of the input parameter — could receive null or unexpected types.","suggestion":"Add a guard clause to validate the input type and handle null/undefined values."}]}

@@ -1,0 +1,78 @@
+<% if code_review.pending? || code_review.processing? %>
+  <div class="feedback-loading">
+    <div class="spinner"></div>
+    <p>Analyzing your code with AI... This may take a few seconds.</p>
+  </div>
+<% elsif code_review.completed? %>
+  <% structured = code_review.structured_feedback %>
+  <% if structured.present? && structured["summary"].present? %>
+    <%# Score & Summary %>
+    <div class="review-score-bar">
+      <% score = code_review.overall_score %>
+      <% if score.present? %>
+        <div class="score-circle score-<%= score >= 8 ? 'good' : score >= 5 ? 'okay' : 'bad' %>">
+          <span class="score-value"><%= score %></span>
+          <span class="score-label">/10</span>
+        </div>
+      <% end %>
+      <div class="score-summary">
+        <p><%= structured["summary"] %></p>
+      </div>
+    </div>
+
+    <%# Issue Categories %>
+    <% categories = [
+      { key: "bugs", label: "Bugs & Errors", icon: "!!" },
+      { key: "security", label: "Security", icon: "!!" },
+      { key: "performance", label: "Performance", icon: ">>" },
+      { key: "code_quality", label: "Code Quality", icon: "**" },
+      { key: "best_practices", label: "Best Practices", icon: "++" }
+    ] %>
+
+    <% categories.each do |cat| %>
+      <% issues = structured[cat[:key]] %>
+      <% if issues.present? && issues.any? %>
+        <div class="issue-category">
+          <h4 class="category-title">
+            <%= cat[:label] %>
+            <span class="issue-count"><%= issues.size %></span>
+          </h4>
+          <div class="issue-list">
+            <% issues.each do |issue| %>
+              <div class="issue-card severity-<%= issue['severity'] %>">
+                <div class="issue-header">
+                  <span class="severity-badge severity-<%= issue['severity'] %>"><%= issue["severity"] %></span>
+                  <% if issue["line"].present? %>
+                    <span class="issue-line">Line <%= issue["line"] %></span>
+                  <% end %>
+                </div>
+                <p class="issue-description"><%= issue["description"] %></p>
+                <div class="issue-suggestion">
+                  <strong>Fix:</strong> <%= issue["suggestion"] %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%# Fallback: render raw feedback if structured parsing failed %>
+    <div class="feedback-content">
+      <%= simple_format(code_review.feedback) %>
+    </div>
+  <% end %>
+  <% if code_review.total_tokens.present? %>
+    <div class="token-usage">
+      <span class="token-item">Prompt: <strong><%= number_with_delimiter(code_review.prompt_tokens) %></strong></span>
+      <span class="token-item">Completion: <strong><%= number_with_delimiter(code_review.completion_tokens) %></strong></span>
+      <span class="token-item">Total: <strong><%= number_with_delimiter(code_review.total_tokens) %></strong></span>
+    </div>
+  <% end %>
+<% elsif code_review.failed? %>
+  <div class="feedback-error">
+    <p><strong>Review failed.</strong></p>
+    <p><%= code_review.feedback %></p>
+    <%= button_to "Retry Review", retry_code_review_path(code_review), method: :post, class: "btn btn-primary retry-btn" %>
+  </div>
+<% end %>

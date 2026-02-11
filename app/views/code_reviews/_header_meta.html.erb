@@ -1,0 +1,7 @@
+<span class="language-badge"><%= code_review.language %></span>
+<span class="status-badge status-<%= code_review.status %>"><%= code_review.status.humanize %></span>
+<% if code_review.overall_score.present? %>
+  <span class="score-badge score-<%= code_review.overall_score >= 8 ? 'good' : code_review.overall_score >= 5 ? 'okay' : 'bad' %>">
+    <%= code_review.overall_score %>/10
+  </span>
+<% end %>

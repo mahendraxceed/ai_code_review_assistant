@@ -1,0 +1,29 @@
+- input_code: |
+    app.get('/user', (req, res) => {
+      const userId = req.query.id;
+      const html = `<h1>Welcome ${userId}</h1>`;
+      res.send(html);
+    });
+  review: |
+    {"overall_score":2,"summary":"Critical XSS vulnerability with unsanitized user input rendered as HTML.","security":[{"severity":"critical","line":"3","description":"User input from req.query.id is interpolated directly into HTML without escaping. An attacker can inject: ?id=<script>document.cookie</script>","suggestion":"Escape the output using a library like he or DOMPurify, or send JSON instead: res.json({ name: userId }). Never interpolate user input into HTML."}],"best_practices":[{"severity":"minor","line":"2","description":"No input validation on userId — could be undefined or any type.","suggestion":"Validate: if (!userId) return res.status(400).json({ error: 'id is required' });"}]}
+
+- input_code: |
+    async function fetchUsers() {
+      const response = await fetch('/api/users');
+      const data = await response.json();
+      return data;
+    }
+  review: |
+    {"overall_score":6,"summary":"Works but has no error handling for failed network requests.","bugs":[{"severity":"major","line":"2-3","description":"No error handling — if the fetch fails or returns non-JSON, the function will throw an unhandled exception.","suggestion":"Wrap in try/catch and check response.ok: if (!response.ok) throw new Error(`HTTP ${response.status}`);"}],"best_practices":[{"severity":"minor","line":"3-4","description":"Assigning to a variable just to return it is unnecessary.","suggestion":"Simplify to: return response.json(); — this returns the Promise directly."}]}
+
+- input_code: |
+    function findItem(items, id) {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id == id) {
+          return items[i];
+        }
+      }
+      return null;
+    }
+  review: |
+    {"overall_score":6,"summary":"Functional but uses outdated patterns and loose comparison.","bugs":[{"severity":"minor","line":"3","description":"Using == (loose equality) instead of === can cause unexpected type coercion. findItem(items, '5') would match id: 5.","suggestion":"Use strict equality: items[i].id === id"}],"best_practices":[{"severity":"minor","line":"2","description":"Using var instead of const/let. var has function scope which can cause bugs in loops.","suggestion":"Use const for i or rewrite using Array.find(): return items.find(item => item.id === id) ?? null;"}]}

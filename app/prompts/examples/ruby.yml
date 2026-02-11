@@ -1,0 +1,31 @@
+- input_code: |
+    def find_user(id)
+      User.where(id: id).first
+    end
+  review: |
+    {"overall_score":7,"summary":"Functional but uses a suboptimal query pattern.","performance":[{"severity":"minor","line":"2","description":"Using .where().first instead of .find_by generates a less efficient query.","suggestion":"Use User.find_by(id: id) which generates a LIMIT 1 query and is more idiomatic Rails."}]}
+
+- input_code: |
+    class UsersController < ApplicationController
+      def update
+        user = User.find(params[:id])
+        user.update(params[:user].permit!)
+        redirect_to user
+      end
+    end
+  review: |
+    {"overall_score":3,"summary":"Critical security vulnerability with mass assignment and missing authorization.","security":[{"severity":"critical","line":"4","description":"Using permit! allows all parameters including admin, role, etc. This is a mass assignment vulnerability.","suggestion":"Use explicit strong params: params.require(:user).permit(:name, :email) — only whitelist safe attributes."},{"severity":"major","line":"3","description":"No authorization check — any logged-in user can update any other user's record.","suggestion":"Add authorization: verify current_user.id == params[:id] or use a gem like Pundit/CanCanCan."}],"best_practices":[{"severity":"minor","line":"5","description":"No flash message or error handling for failed updates.","suggestion":"Use if/else with user.update and render :edit on failure with a flash notice on success."}]}
+
+- input_code: |
+    class Order < ApplicationRecord
+      def total_with_tax
+        items = OrderItem.where(order_id: id)
+        subtotal = 0
+        items.each do |item|
+          subtotal = subtotal + item.price * item.quantity
+        end
+        subtotal * 1.1
+      end
+    end
+  review: |
+    {"overall_score":5,"summary":"Works but has N+1 potential, non-idiomatic Ruby, and a hardcoded tax rate.","performance":[{"severity":"major","line":"3","description":"Queries OrderItem directly instead of using the association, bypassing any preloaded data.","suggestion":"Use the has_many association: items instead of OrderItem.where(order_id: id)."}],"code_quality":[{"severity":"minor","line":"4-6","description":"Manual loop with accumulator is not idiomatic Ruby.","suggestion":"Use items.sum { |item| item.price * item.quantity } for a cleaner one-liner."}],"best_practices":[{"severity":"minor","line":"8","description":"Tax rate 1.1 (10%) is hardcoded. This will be hard to change and varies by region.","suggestion":"Extract to a constant TAX_RATE = 0.1 or a configurable setting."}]}

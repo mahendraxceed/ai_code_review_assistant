@@ -1,0 +1,27 @@
+- input_code: |
+    def get_user(user_id):
+        query = f"SELECT * FROM users WHERE id = {user_id}"
+        cursor.execute(query)
+        return cursor.fetchone()
+  review: |
+    {"overall_score":2,"summary":"Critical SQL injection vulnerability with no input validation.","security":[{"severity":"critical","line":"2","description":"String interpolation in SQL query allows SQL injection. An attacker can pass user_id = '1 OR 1=1' to dump the entire table.","suggestion":"Use parameterized queries: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,))"}],"best_practices":[{"severity":"minor","line":"1","description":"No type hint for the return value and no docstring.","suggestion":"Add type hints: def get_user(user_id: int) -> Optional[dict]: and a docstring describing the function."}]}
+
+- input_code: |
+    import os
+
+    def read_config():
+        password = "admin123"
+        db_host = "production-db.internal.com"
+        return {"password": password, "host": db_host}
+  review: |
+    {"overall_score":2,"summary":"Hardcoded credentials are a critical security risk.","security":[{"severity":"critical","line":"4-5","description":"Database password and host are hardcoded. If this code is committed to version control, credentials are exposed.","suggestion":"Use environment variables: os.environ.get('DB_PASSWORD') or a secrets manager like AWS Secrets Manager / .env file."}],"code_quality":[{"severity":"minor","line":"1","description":"os is imported but never used.","suggestion":"Remove the unused import to keep the code clean."}]}
+
+- input_code: |
+    def process_items(items):
+        result = []
+        for i in range(len(items)):
+            if items[i]["status"] == "active":
+                result.append(items[i]["name"].upper())
+        return result
+  review: |
+    {"overall_score":6,"summary":"Functional but uses non-Pythonic patterns.","code_quality":[{"severity":"minor","line":"3","description":"Using range(len(items)) with index access is not Pythonic.","suggestion":"Iterate directly: for item in items: and access item['status'], item['name']."}],"best_practices":[{"severity":"minor","line":"2-5","description":"Manual loop with append can be replaced with a list comprehension.","suggestion":"Use: return [item['name'].upper() for item in items if item['status'] == 'active']"}]}

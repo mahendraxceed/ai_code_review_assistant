@@ -1,0 +1,7 @@
+<div class="chat-message chat-<%= message.role %>">
+  <div class="chat-role-label"><%= message.role == "user" ? "You" : "AI Assistant" %></div>
+  <div class="chat-bubble">
+    <%= simple_format(message.content) %>
+  </div>
+  <div class="chat-timestamp"><%= message.created_at.strftime("%b %d, %I:%M %p") %></div>
+</div>
